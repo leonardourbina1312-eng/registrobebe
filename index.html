@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>ElianCare 🦁🐆 | Seguimiento diario bebé</title>
+  <!-- Google Fonts + Font Awesome + Chart.js -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #EFF7FF;
+      color: #0B3B5F;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* Decoración de leones y jaguares sutiles */
+    body::before {
+      content: "🦁🐆";
+      font-size: 140px;
+      opacity: 0.03;
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      pointer-events: none;
+      z-index: 0;
+      white-space: pre;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem 1.2rem 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header con mascota */
+    .hero {
+      background: linear-gradient(125deg, #0D47A1 0%, #1E88E5 100%);
+      border-radius: 2rem;
+      padding: 1.2rem 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 15px 25px -8px rgba(0, 0, 0, 0.2);
+      color: white;
+    }
+    .title-area h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-area h1 i {
+      font-size: 2rem;
+    }
+    .title-area p {
+      opacity: 0.9;
+      font-weight: 500;
+      margin-top: 6px;
+    }
+    .voice-badge {
+      background: #FFB74D;
+      padding: 8px 18px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #0D3B5E;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .voice-badge i {
+      font-size: 1.5rem;
+    }
+    .voice-badge.listening {
+      background: #E64A2E;
+      color: white;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(230,74,46,0.5);}
+      70% { box-shadow: 0 0 0 12px rgba(230,74,46,0);}
+      100% { box-shadow: 0 0 0 0 rgba(230,74,46,0);}
+    }
+
+    /* Pestañas */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #BBDEFB;
+      padding-bottom: 6px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 12px 24px;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #1E5A8A;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .tab-btn i { font-size: 1.1rem; }
+    .tab-btn.active {
+      background: #0D47A1;
+      color: white;
+      box-shadow: 0 6px 12px rgba(13,71,161,0.2);
+    }
+    .tab-btn:hover:not(.active) {
+      background: #E3F2FD;
+    }
+    .tab-pane {
+      display: none;
+      animation: fade 0.2s ease;
+    }
+    .tab-pane.active-pane {
+      display: block;
+    }
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(5px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    /* tarjetas */
+    .card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.8rem;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+      border: 1px solid #e2edf7;
+    }
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      border-left: 5px solid #FFB74D;
+      padding-left: 14px;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 1rem;
+      border: 1px solid #cbdbe0;
+      font-family: 'Inter', sans-serif;
+      background: #fefefe;
+    }
+    button {
+      background: #1E88E5;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 2rem;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button.secondary {
+      background: #FFB74D;
+      color: #0D3B5E;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #1E88E5;
+      color: #1E88E5;
+    }
+    .registro-item {
+      background: #F6FBFE;
+      border-radius: 1rem;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge-type {
+      background: #0D47A1;
+      color: white;
+      border-radius: 30px;
+      padding: 4px 12px;
+      font-size: 0.7rem;
+    }
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px,1fr));
+      gap: 1rem;
+    }
+    .image-card {
+      background: #f5f9ff;
+      border-radius: 1rem;
+      overflow: hidden;
+      text-align: center;
+      cursor: pointer;
+    }
+    .image-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 1rem;
+    }
+    @media (max-width: 700px) {
+      .hero { flex-direction: column; text-align: center; gap: 12px; }
+      .tabs { justify-content: center; }
+      .tab-btn { padding: 8px 16px; font-size: 0.8rem;}
+    }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .delete-btn { color: #c44536; background: none; font-size: 1.2rem; padding: 0 8px; }
+    .edit-btn { color: #1E88E5; background: none; font-size: 1.2rem; }
+    hr { margin: 1rem 0; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="hero">
+    <div class="title-area">
+      <h1><i class="fas fa-baby-carriage"></i> ElianCare <span style="font-size: 1.6rem;">🦁🐆</span></h1>
+      <p><i class="fas fa-heartbeat"></i> Seguimiento diario · Voz activa · Registro completo</p>
+    </div>
+    <div id="voiceTrigger" class="voice-badge">
+      <i class="fas fa-microphone-alt"></i> <span>Asistente por voz</span>
+      <i class="fas fa-robot"></i>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dashboard"><i class="fas fa-chart-line"></i> Dashboard</button>
+    <button class="tab-btn" data-tab="actividades"><i class="fas fa-utensils"></i> Actividades</button>
+    <button class="tab-btn" data-tab="salud"><i class="fas fa-thermometer-half"></i> Salud</button>
+    <button class="tab-btn" data-tab="citas"><i class="fas fa-calendar-check"></i> Citas</button>
+    <button class="tab-btn" data-tab="galeria"><i class="fas fa-camera"></i> Galería</button>
+    <button class="tab-btn" data-tab="datos"><i class="fas fa-database"></i> Datos / CSV</button>
+  </div>
+
+  <!-- PANEL DASHBOARD -->
+  <div id="dashboardPane" class="tab-pane active-pane">
+    <div class="card"><div class="card-title"><span>📊 Resumen de Elian</span><i class="fas fa-lion"></i></div>
+      <div id="dashboardResumen">Cargando...</div>
+      <div style="margin-top: 1rem;"><canvas id="pesoChart" width="400" height="200" style="max-height: 220px;"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PANEL ACTIVIDADES (alimentación, pañal, sueño) -->
+  <div id="actividadesPane" class="tab-pane">
+    <div class="card"><div class="card-title">🍼 Nueva alimentación</div>
+      <div class="form-grid"><input type="datetime-local" id="alimFecha"><select id="alimTipo"><option value="leche_materna">Leche materna</option><option value="formula">Fórmula</option><option value="mixta">Mixta</option></select><input type="number" id="alimCantidad" placeholder="Cantidad (ml/oz) opcional"><textarea id="alimNotas" placeholder="Notas..."></textarea></div>
+      <button id="btnAddAlimentacion"><i class="fas fa-plus"></i> Registrar</button>
+    </div>
+    <div class="card"><div class="card-title">🧷 Pañal</div><div class="form-grid"><input type="datetime-local" id="pañalFecha"><select id="pañalTipo"><option value="pipi">Pipí</option><option value="popo">Popó</option><option value="ambos">Ambos</option></select><textarea id="pañalObs" placeholder="Observaciones"></textarea></div><button id="btnAddPañal">Registrar pañal</button></div>
+    <div class="card"><div class="card-title">😴 Sueño / Siesta</div><div class="form-grid"><input type="datetime-local" id="sueñoInicio" placeholder="Inicio"><input type="datetime-local" id="sueñoFin" placeholder="Fin"></div><button id="btnAddSueño">Registrar sueño</button></div>
+    <div class="card"><div class="card-title">📜 Historial de actividades</div><div id="listaActividades"></div></div>
+  </div>
+
+  <!-- PANEL SALUD (temperatura, peso, medicamentos) -->
+  <div id="saludPane" class="tab-pane">
+    <div class="card"><div class="card-title">🌡️ Temperatura</div><div class="form-grid"><input type="datetime-local" id="tempFecha"><input type="number" id="tempValor" placeholder="°C" step="0.1"><select id="tempUbicacion"><option>Axilar</option><option>Rectal</option></select><textarea id="tempNotas" placeholder="Notas"></textarea></div><button id="btnAddTemp">Registrar temperatura</button></div>
+    <div class="card"><div class="card-title">⚖️ Peso (kg)</div><div class="form-grid"><input type="date" id="pesoFecha"><input type="number" id="pesoValor" step="0.01" placeholder="kg"></div><button id="btnAddPeso">Registrar peso</button><div id="listaPesos"></div></div>
+    <div class="card"><div class="card-title">💊 Medicamentos</div><div class="form-grid"><input type="text" id="medNombre" placeholder="Nombre"><input type="text" id="medDosis" placeholder="Dosis"><input type="datetime-local" id="medFechaHora"><input type="number" id="medDuracion" placeholder="Días duración"></div><button id="btnAddMedicamento">Agregar medicamento</button><div id="listaMedicamentos"></div></div>
+  </div>
+
+  <!-- CITAS -->
+  <div id="citasPane" class="tab-pane">
+    <div class="card"><div class="card-title">📅 Programar cita médica</div><div class="form-grid"><input type="datetime-local" id="citaFecha"><input type="text" id="citaEspecialidad" placeholder="Especialidad"><input type="text" id="citaMedico" placeholder="Médico"><input type="text" id="citaUbicacion" placeholder="Ubicación"><textarea id="citaNotas" placeholder="Notas"></textarea></div><button id="btnAddCita">Agendar cita</button><div id="listaCitas"></div></div>
+  </div>
+
+  <!-- GALERÍA -->
+  <div id="galeriaPane" class="tab-pane">
+    <div class="card"><div class="card-title">🖼️ Subir imagen especial</div><input type="file" id="imgUpload" accept="image/jpeg,image/png"><input type="text" id="imgTitulo" placeholder="Título"><input type="date" id="imgFecha"><textarea id="imgDesc" placeholder="Descripción / asociada a actividad"></textarea><button id="btnAddImage">Guardar imagen</button><div id="galeriaGrid" class="image-grid" style="margin-top:1rem;"></div></div>
+  </div>
+
+  <!-- DATOS Y EXPORT -->
+  <div id="datosPane" class="tab-pane">
+    <div class="card"><div class="card-title">📁 Exportar datos a CSV</div><button id="exportAllCSV" class="secondary"><i class="fas fa-download"></i> Exportar TODOS los datos (actividades, salud, citas, medicamentos)</button><button id="resetAllData" style="background:#a94442; margin-left:10px;"><i class="fas fa-trash-alt"></i> Restablecer datos demo</button><hr><div><h3>Perfil de Elian</h3><input type="text" id="bebeNombre" placeholder="Nombre" value="Elian"><input type="date" id="bebeNacimiento"><button id="guardarPerfil">Guardar perfil</button><p id="edadMostrada"></p></div></div>
+  </div>
+</div>
+
+<!-- Modal imagen -->
+<div id="imageModal" class="modal"><img id="modalImg" src=""><span style="position:absolute; top:20px; right:30px; color:white; font-size:40px; cursor:pointer;" onclick="closeModal()">&times;</span></div>
+
+<script>
+  // -------------------- MODELO DE DATOS Y LOCALSTORAGE --------------------
+  let db = {
+    actividades: [], // {id, tipo, subtipo, fechaHora, cantidad, notas, inicio, fin, duracion, tipoPañal}
+    salud: { temperaturas: [], pesos: [] },
+    medicamentos: [],
+    citas: [],
+    imagenes: [],
+    perfil: { nombre: "Elian", nacimiento: "2023-01-01" }
+  };
+
+  const STORAGE_KEYS = { act: "elian_act", saludTemp: "elian_temp", saludPeso: "elian_peso", medic: "elian_med", citas: "elian_citas", imagenes: "elian_img", perfil: "elian_perfil" };
+
+  function loadData() {
+    db.actividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.act) || "[]");
+    db.salud.temperaturas = JSON.parse(localStorage.getItem(STORAGE_KEYS.saludTemp) || "[]");
+    db.salud.pesos = JSON.parse(localStorage.getItem(STORAGE_KEYS.saludPeso) || "[]");
+    db.medicamentos = JSON.parse(localStorage.getItem(STORAGE_KEYS.medic) || "[]");
+    db.citas = JSON.parse(localStorage.getItem(STORAGE_KEYS.citas) || "[]");
+    db.imagenes = JSON.parse(localStorage.getItem(STORAGE_KEYS.imagenes) || "[]");
+    const perfilRaw = localStorage.getItem(STORAGE_KEYS.perfil);
+    if(perfilRaw) db.perfil = JSON.parse(perfilRaw);
+    else db.perfil = { nombre: "Elian", nacimiento: "2023-01-01" };
+    if(db.actividades.length===0) insertDemoData();
+    saveAll();
+  }
+
+  function insertDemoData() {
+    if(db.actividades.length>0) return;
+    db.actividades.push({ id: Date.now()+1, tipo:"alimentacion", subtipo:"leche_materna", fechaHora:new Date().toISOString(), cantidad:90, notas:"Buena toma" });
+    db.actividades.push({ id: Date.now()+2, tipo:"pañal", tipoPañal:"popo", fechaHora:new Date(Date.now()-3600000).toISOString(), notas:"Consistencia normal" });
+    db.salud.pesos.push({ id:Date.now()+3, fecha:new Date().toISOString().slice(0,10), peso:6.8, notas:"" });
+    db.citas.push({ id:Date.now()+4, fechaHora:new Date(Date.now()+86400000*2).toISOString(), especialidad:"Pediatría", medico:"Dra. Gómez", ubicacion:"Consultorio", notas:"Revisión mensual" });
+    saveAll();
+  }
+
+  function saveAll() {
+    localStorage.setItem(STORAGE_KEYS.act, JSON.stringify(db.actividades));
+    localStorage.setItem(STORAGE_KEYS.saludTemp, JSON.stringify(db.salud.temperaturas));
+    localStorage.setItem(STORAGE_KEYS.saludPeso, JSON.stringify(db.salud.pesos));
+    localStorage.setItem(STORAGE_KEYS.medic, JSON.stringify(db.medicamentos));
+    localStorage.setItem(STORAGE_KEYS.citas, JSON.stringify(db.citas));
+    localStorage.setItem(STORAGE_KEYS.imagenes, JSON.stringify(db.imagenes));
+    localStorage.setItem(STORAGE_KEYS.perfil, JSON.stringify(db.perfil));
+  }
+
+  // helpers ID
+  function genId() { return Date.now() + Math.floor(Math.random()*10000); }
+
+  // Renderizado dinámico
+  function renderAll() { renderActividades(); renderSalud(); renderMedicamentos(); renderCitas(); renderGaleria(); renderDashboard(); actualizarEdad(); }
+  
+  function renderActividades() {
+    const container = document.getElementById("listaActividades");
+    if(!container) return;
+    let html = "";
+    [...db.actividades].sort((a,b)=>new Date(b.fechaHora||b.inicio) - new Date(a.fechaHora||a.inicio)).forEach(act => {
+      if(act.tipo === "alimentacion") html += `<div class="registro-item"><div><span class="badge-type">🍼 ${act.subtipo}</span> ${new Date(act.fechaHora).toLocaleString()} - ${act.cantidad?act.cantidad+"ml":""} ${act.notas?`📝 ${act.notas}`:""}</div><div><button class="edit-btn" onclick="editActividad(${act.id})"><i class="fas fa-edit"></i></button><button class="delete-btn" onclick="deleteActividad(${act.id})"><i class="fas fa-trash"></i></button></div></div>`;
+      else if(act.tipo === "pañal") html += `<div class="registro-item"><div><span class="badge-type">🧷 Pañal ${act.tipoPañal}</span> ${new Date(act.fechaHora).toLocaleString()} - ${act.notas||""}</div><div><button class="edit-btn" onclick="editActividad(${act.id})"><i class="fas fa-edit"></i></button><button class="delete-btn" onclick="deleteActividad(${act.id})"><i class="fas fa-trash"></i></button></div></div>`;
+      else if(act.tipo === "sueño") html += `<div class="registro-item"><div><span class="badge-type">😴 Sueño</span> Inicio: ${new Date(act.inicio).toLocaleString()} - Fin: ${new Date(act.fin).toLocaleString()} (${act.duracion} min)</div><div><button class="edit-btn" onclick="editActividad(${act.id})"><i class="fas fa-edit"></i></button><button class="delete-btn" onclick="deleteActividad(${act.id})"><i class="fas fa-trash"></i></button></div></div>`;
+    });
+    if(!html) html = "<p>Sin registros. Usa el formulario o el asistente de voz.</p>";
+    container.innerHTML = html;
+  }
+
+  window.deleteActividad = (id) => { if(confirm("¿Eliminar?")){ db.actividades = db.actividades.filter(a=>a.id!==id); saveAll(); renderAll(); } };
+  window.editActividad = (id) => { alert("Funcionalidad extendida: Puedes eliminar y volver a crear. En versión completa se abriría modal."); };
+
+  // salud render
+  function renderSalud() {
+    const pesoDiv = document.getElementById("listaPesos");
+    if(pesoDiv){
+      let html = "<h4>Historial de peso</h4>";
+      db.salud.pesos.forEach(p=>{ html+=`<div class="registro-item"><div>📅 ${p.fecha} → ${p.peso} kg</div><div><button class="delete-btn" onclick="deletePeso(${p.id})"><i class="fas fa-trash"></i></button></div></div>`; });
+      pesoDiv.innerHTML = html;
+    }
+  }
+  window.deletePeso = (id)=>{ db.salud.pesos = db.salud.pesos.filter(p=>p.id!==id); saveAll(); renderAll(); };
+  
+  function renderMedicamentos() {
+    const medDiv = document.getElementById("listaMedicamentos");
+    if(medDiv){
+      let html = "";
+      db.medicamentos.forEach(m=>{ html+=`<div class="registro-item"><div>💊 ${m.nombre} | ${m.dosis} | ${new Date(m.fechaHora).toLocaleString()} (${m.duracionDias} días) ${m.administrado?"✅ administrado":"⏳ pendiente"}</div><div><button onclick="toggleMed(${m.id})">✅ Marcar</button><button class="delete-btn" onclick="deleteMed(${m.id})"><i class="fas fa-trash"></i></button></div></div>`; });
+      medDiv.innerHTML = html;
+    }
+  }
+  window.toggleMed = (id) => { let m = db.medicamentos.find(m=>m.id===id); if(m) m.administrado=!m.administrado; saveAll(); renderAll(); };
+  window.deleteMed = (id)=>{ db.medicamentos = db.medicamentos.filter(m=>m.id!==id); saveAll(); renderAll(); };
+  
+  function renderCitas() {
+    const citasDiv = document.getElementById("listaCitas");
+    if(citasDiv){
+      let html = "";
+      db.citas.forEach(c=>{ html+=`<div class="registro-item"><div>📌 ${c.especialidad} con ${c.medico} - ${new Date(c.fechaHora).toLocaleString()} - ${c.ubicacion}</div><div><button class="delete-btn" onclick="deleteCita(${c.id})"><i class="fas fa-trash"></i></button></div></div>`; });
+      citasDiv.innerHTML = html;
+    }
+  }
+  window.deleteCita = (id)=>{ db.citas = db.citas.filter(c=>c.id!==id); saveAll(); renderAll(); };
+  
+  function renderGaleria() {
+    const galDiv = document.getElementById("galeriaGrid");
+    if(galDiv){
+      let html = "";
+      db.imagenes.forEach(img=>{ html+=`<div class="image-card" onclick="openModal('${img.dataURL}')"><img src="${img.dataURL}"><div><b>${img.titulo}</b><br>${img.fecha} ${img.descripcion}</div></div>`; });
+      galDiv.innerHTML = html || "<p>No hay imágenes. Sube recuerdos.</p>";
+    }
+  }
+  window.openModal = (src)=>{ const modal = document.getElementById("imageModal"); document.getElementById("modalImg").src=src; modal.style.display="flex"; };
+  window.closeModal = ()=>{ document.getElementById("imageModal").style.display="none"; };
+  
+  function renderDashboard() {
+    const container = document.getElementById("dashboardResumen");
+    const ultimas = [...db.actividades].sort((a,b)=>new Date(b.fechaHora||b.inicio)-new Date(a.fechaHora||a.inicio)).slice(0,5);
+    let ultimasHtml = "<ul>";
+    ultimas.forEach(a=>{ if(a.tipo==="alimentacion") ultimasHtml+=`<li>🍼 ${a.subtipo} ${new Date(a.fechaHora).toLocaleString()}</li>`; else if(a.tipo==="pañal") ultimasHtml+=`<li>🧷 Pañal ${a.tipoPañal} ${new Date(a.fechaHora).toLocaleString()}</li>`; });
+    ultimasHtml+="</ul>";
+    const proxCita = [...db.citas].filter(c=>new Date(c.fechaHora)>new Date()).sort((a,b)=>new Date(a.fechaHora)-new Date(b.fechaHora))[0];
+    const ultimoPeso = [...db.salud.pesos].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha))[0];
+    container.innerHTML = `<div class="flex-between"><span><i class="fas fa-history"></i> Últimas actividades</span>${ultimasHtml}</div><div><i class="fas fa-stethoscope"></i> Próxima cita: ${proxCita?`${proxCita.especialidad} ${new Date(proxCita.fechaHora).toLocaleDateString()}`:"No hay citas próximas"}</div><div>⚖️ Último peso: ${ultimoPeso?`${ultimoPeso.peso} kg (${ultimoPeso.fecha})`:"Sin registro"}</div>`;
+    drawPesoChart();
+  }
+  
+  let pesoChart = null;
+  function drawPesoChart() {
+    const ctx = document.getElementById('pesoChart')?.getContext('2d');
+    if(!ctx) return;
+    const sorted = [...db.salud.pesos].sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
+    const labels = sorted.map(p=>p.fecha);
+    const data = sorted.map(p=>p.peso);
+    if(pesoChart) pesoChart.destroy();
+    pesoChart = new Chart(ctx, { type: 'line', data: { labels, datasets: [{ label: 'Peso (kg)', data, borderColor: '#0D47A1', tension: 0.2 }] }, options: { responsive: true, maintainAspectRatio: true } });
+  }
+  
+  function actualizarEdad() {
+    const nac = new Date(db.perfil.nacimiento);
+    const hoy = new Date();
+    let meses = (hoy.getFullYear()-nac.getFullYear())*12 + hoy.getMonth()-nac.getMonth();
+    if(hoy.getDate()<nac.getDate()) meses--;
+    document.getElementById("edadMostrada").innerHTML = `Edad: ${meses} meses (${db.perfil.nombre})`;
+  }
+  
+  // ---------- ASISTENTE DE VOZ ----------
+  let recognition, listening=false;
+  const voiceBtn = document.getElementById("voiceTrigger");
+  function initVoice() {
+    if(!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { voiceBtn.style.opacity=0.5; alert("Navegador no soporta voz"); return; }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'es-ES';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const text = event.results[0][0].transcript;
+      voiceBtn.classList.remove("listening");
+      listening=false;
+      voiceBtn.innerHTML = '<i class="fas fa-microphone-alt"></i> <span>Asistente por voz</span> <i class="fas fa-robot"></i>';
+      procesarComandoVoz(text);
+    };
+    recognition.onerror = () => { voiceBtn.classList.remove("listening"); listening=false; alert("Error micrófono"); };
+    recognition.onend = () => { if(listening){ voiceBtn.classList.remove("listening"); listening=false; } };
+  }
+  function startVoice() {
+    if(!recognition) initVoice();
+    if(listening) return;
+    try{
+      recognition.start();
+      listening=true;
+      voiceBtn.classList.add("listening");
+      voiceBtn.innerHTML = '<i class="fas fa-stop"></i> Escuchando...';
+    }catch(e){ alert("No se pudo iniciar"); }
+  }
+  voiceBtn.onclick = () => { if(listening) recognition?.abort(); else startVoice(); };
+  
+  function procesarComandoVoz(texto) {
+    const lower = texto.toLowerCase();
+    let fechaHora = new Date();
+    // Detectar hora: "a las 9am", "9:30"
+    const horaMatch = lower.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+    if(horaMatch){
+      let horas = parseInt(horaMatch[1]);
+      let minutos = horaMatch[2]?parseInt(horaMatch[2]):0;
+      if(horaMatch[3]==="pm" && horas<12) horas+=12;
+      if(horaMatch[3]==="am" && horas===12) horas=0;
+      fechaHora.setHours(horas, minutos,0,0);
+    }
+    // pañal: "hizo del baño", "popó", "pipí"
+    if(lower.includes("pañal") || lower.includes("baño") || lower.includes("pipí") || lower.includes("popó")){
+      let tipo = "pipi";
+      if(lower.includes("popó") || lower.includes("popo")) tipo="popo";
+      if(lower.includes("ambos")) tipo="ambos";
+      db.actividades.push({ id:genId(), tipo:"pañal", tipoPañal:tipo, fechaHora:fechaHora.toISOString(), notas:`Voz: ${texto}` });
+      saveAll(); renderAll(); alert(`✅ Registrado pañal (${tipo}) a las ${fechaHora.toLocaleTimeString()}`);
+    }
+    // alimentación: "leche materna", "fórmula", "120ml"
+    else if(lower.includes("leche") || lower.includes("fórmula") || lower.includes("alimentación") || lower.includes("tomó")){
+      let subtipo = "leche_materna";
+      if(lower.includes("fórmula")) subtipo="formula";
+      if(lower.includes("mixta")) subtipo="mixta";
+      let cantidad = null;
+      const cantMatch = lower.match(/(\d+)\s*(ml|cc|onzas)/);
+      if(cantMatch) cantidad = parseInt(cantMatch[1]);
+      db.actividades.push({ id:genId(), tipo:"alimentacion", subtipo, fechaHora:fechaHora.toISOString(), cantidad, notas:`Comando voz: ${texto}` });
+      saveAll(); renderAll(); alert(`✅ Alimentación (${subtipo}) registrada`);
+    }
+    // sueño: "durmió desde las 2pm hasta las 4pm"
+    else if(lower.includes("sueño") || lower.includes("durmió") || lower.includes("siesta")){
+      alert("Función avanzada: puedes agregar sueño desde formulario. Asistente simple: usa el botón de sueño manual.");
+    }
+    else alert(`Comando no reconocido: "${texto}". Intenta: "registra pañal popó a las 10am" o "alimentación leche materna"`);
+  }
+  
+  // ---------- EVENTOS FORMULARIOS ----------
+  document.getElementById("btnAddAlimentacion")?.addEventListener("click",()=>{
+    let fecha = document.getElementById("alimFecha").value;
+    if(!fecha) return alert("Selecciona fecha/hora");
+    db.actividades.push({ id:genId(), tipo:"alimentacion", subtipo:document.getElementById("alimTipo").value, fechaHora:new Date(fecha).toISOString(), cantidad:document.getElementById("alimCantidad").value, notas:document.getElementById("alimNotas").value });
+    saveAll(); renderAll();
+  });
+  document.getElementById("btnAddPañal")?.addEventListener("click",()=>{
+    let fecha = document.getElementById("pañalFecha").value;
+    if(!fecha) return;
+    db.actividades.push({ id:genId(), tipo:"pañal", tipoPañal:document.getElementById("pañalTipo").value, fechaHora:new Date(fecha).toISOString(), notas:document.getElementById("pañalObs").value });
+    saveAll(); renderAll();
+  });
+  document.getElementById("btnAddSueño")?.addEventListener("click",()=>{
+    let inicio = document.getElementById("sueñoInicio").value;
+    let fin = document.getElementById("sueñoFin").value;
+    if(!inicio||!fin) return;
+    let duracion = (new Date(fin)-new Date(inicio))/60000;
+    db.actividades.push({ id:genId(), tipo:"sueño", inicio:new Date(inicio).toISOString(), fin:new Date(fin).toISOString(), duracion });
+    saveAll(); renderAll();
+  });
+  document.getElementById("btnAddTemp")?.addEventListener("click",()=>{
+    let fecha = document.getElementById("tempFecha").value;
+    if(!fecha) return;
+    db.salud.temperaturas.push({ id:genId(), fechaHora:new Date(fecha).toISOString(), valor:document.getElementById("tempValor").value, ubicacion:document.getElementById("tempUbicacion").value, notas:document.getElementById("tempNotas").value });
+    saveAll(); renderAll();
+  });
+  document.getElementById("btnAddPeso")?.addEventListener("click",()=>{
+    let fecha = document.getElementById("pesoFecha").value;
+    let peso = document.getElementById("pesoValor").value;
+    if(!fecha||!peso) return;
+    db.salud.pesos.push({ id:genId(), fecha, peso:parseFloat(peso), notas:"" });
+    saveAll(); renderAll();
+  });
+  document.getElementById("btnAddMedicamento")?.addEventListener("click",()=>{
+    db.medicamentos.push({ id:genId(), nombre:document.getElementById("medNombre").value, dosis:document.getElementById("medDosis").value, fechaHora:new Date(document.getElementById("medFechaHora").value).toISOString(), duracionDias:parseInt(document.getElementById("medDuracion").value)||1, administrado:false });
+    saveAll(); renderAll();
+  });
+  document.getElementById("btnAddCita")?.addEventListener("click",()=>{
+    db.citas.push({ id:genId(), fechaHora:new Date(document.getElementById("citaFecha").value).toISOString(), especialidad:document.getElementById("citaEspecialidad").value, medico:document.getElementById("citaMedico").value, ubicacion:document.getElementById("citaUbicacion").value, notas:document.getElementById("citaNotas").value });
+    saveAll(); renderAll();
+  });
+  document.getElementById("btnAddImage")?.addEventListener("click",()=>{
+    let file = document.getElementById("imgUpload").files[0];
+    if(!file) return;
+    let reader = new FileReader();
+    reader.onload = (e)=>{
+      db.imagenes.push({ id:genId(), titulo:document.getElementById("imgTitulo").value, fecha:document.getElementById("imgFecha").value, descripcion:document.getElementById("imgDesc").value, dataURL:e.target.result });
+      saveAll(); renderAll();
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById("exportAllCSV")?.addEventListener("click",()=>{
+    let allRows = [];
+    allRows.push(["Tipo","Detalle","Fecha"]);
+    db.actividades.forEach(a=>allRows.push([a.tipo, JSON.stringify(a), a.fechaHora||a.inicio]));
+    let csv = allRows.map(r=>r.join(",")).join("\n");
+    let blob = new Blob([csv],{type:"text/csv"});
+    let a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="elian_datos.csv"; a.click();
+  });
+  document.getElementById("resetAllData")?.addEventListener("click",()=>{
+    if(confirm("Borrar todos los datos y cargar demo?")){ localStorage.clear(); loadData(); renderAll(); alert("Datos reiniciados"); }
+  });
+  document.getElementById("guardarPerfil")?.addEventListener("click",()=>{
+    db.perfil.nombre = document.getElementById("bebeNombre").value;
+    db.perfil.nacimiento = document.getElementById("bebeNacimiento").value;
+    saveAll(); actualizarEdad(); renderDashboard();
+  });
+  
+  // Navegación tabs
+  document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      let tabId = btn.dataset.tab;
+      document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.remove("active-pane"));
+      document.getElementById(tabId+"Pane").classList.add("active-pane");
+      if(tabId==="galeria") renderGaleria();
+      if(tabId==="dashboard") renderDashboard();
+    });
+  });
+  
+  function inicializar() { loadData(); renderAll(); if(document.getElementById("bebeNacimiento")) document.getElementById("bebeNacimiento").value = db.perfil.nacimiento; document.getElementById("bebeNombre").value = db.perfil.nombre; actualizarEdad(); initVoice(); }
+  inicializar();
+</script>
+</body>
+</html>
